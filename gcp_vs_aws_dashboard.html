@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GCP vs AWS AI Cost Comparison</title>
+<meta name="claude:search" content="Executive dashboard comparing Google Cloud Gemini and Vertex AI usage with equivalent Amazon Bedrock models. Shows total bill in pounds, three AWS scenarios, spend by model group, token volumes, input and output token prices and top billing lines. Cost comparison report with bar and doughnut charts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14213d;--mu:#667085;--bd:#e4e7ec;--nav:#14213d;--g:#4285f4;--a:#ff9900;--ok:#12805c;--bad:#c0392b;--a2:#b36b00;--a3:#6b4200;--sh:0 1px 2px rgba(16,24,40,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#181c25;--tx:#eef1f6;--mu:#98a2b3;--bd:#2a303c;--nav:#0b0e14;--g:#7aa7ff;--a:#ffb03b;--ok:#4fd1a1;--bad:#ff8f84;--a2:#e09a2e;--a3:#b57a1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--card:#181c25;--tx:#eef1f6;--mu:#98a2b3;--bd:#2a303c;--nav:#0b0e14;--g:#7aa7ff;--a:#ffb03b;--ok:#4fd1a1;--bad:#ff8f84;--a2:#e09a2e;--a3:#b57a1f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--nav);color:#fff;padding:26px 20px 22px}
+.w{max-width:1120px;margin:0 auto;padding:0 16px}header .w{padding:0}
+h1{margin:0;font-size:24px;letter-spacing:-.2px}header p{margin:6px 0 0;color:#b8c0d0;font-size:13px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#ffb03b;margin-bottom:6px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:-18px 0 0}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;box-shadow:var(--sh)}
+.kp b{display:block;font-size:26px;letter-spacing:-.5px;margin:2px 0}.kp span{color:var(--mu);font-size:12px}
+.kp .d{font-weight:600;font-size:12px}.up{color:var(--bad)}.dn{color:var(--ok)}.eq{color:var(--mu)}
+.kp.s{border-top:3px solid var(--bd)}.kp.g{border-top-color:var(--g)}.kp.a{border-top-color:var(--a)}.kp.l{border-top-color:var(--ok)}.kp.p{border-top-color:var(--a3)}
+h2{font-size:15px;margin:0 0 2px}.sub{color:var(--mu);font-size:12px;margin:0 0 10px}
+.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-top:12px}
+.ch{position:relative;height:290px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin:0 0 10px}
+.seg button{background:var(--card);color:var(--tx);border:0;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--nav);color:#fff}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.in .c{border-left:3px solid var(--a)}.in b{display:block;margin-bottom:2px}.in span{color:var(--mu);font-size:13px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+.u{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}.u b{font-size:20px;display:block}.u span{color:var(--mu);font-size:12px}
+footer{color:var(--mu);font-size:11.5px;padding:18px 0 40px}
+</style></head><body>
+<header><div class="w"><div class="tag">Cloud AI cost comparison</div><h1>Google Cloud vs Amazon Bedrock</h1>
+<p>Gemini API and Vertex AI usage repriced on AWS · single billing period · £ at $1.34 · AWS list prices as of 8 Dec 2026</p></div></header>
+<div class="w"><div class="k" id="k"></div>
+<div class="u" id="u"></div>
+<div class="r"><div class="c"><h2>Total bill by scenario</h2><p class="sub">Same usage, repriced under three AWS strategies</p><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="c"><h2>Where the GCP spend sits</h2><p class="sub">Share of the current bill by model group</p><div class="ch"><canvas id="c3"></canvas></div></div></div>
+<div class="c" style="margin-top:12px"><h2>Spend by model group: GCP vs AWS</h2><p class="sub">Choose the AWS strategy to compare</p>
+<div class="seg" id="sg"><button aria-pressed="true" data-i="1">Closest match</button><button aria-pressed="false" data-i="2">Lowest cost</button><button aria-pressed="false" data-i="3">Premium</button></div>
+<div class="ch" style="height:330px"><canvas id="c2"></canvas></div></div>
+<div class="r"><div class="c"><h2>Token volumes</h2><p class="sub">Billions of tokens by main model group</p><div class="ch"><canvas id="c4"></canvas></div></div>
+<div class="c"><h2>Token price per 1M (USD, log scale)</h2><p class="sub">GCP effective online rates vs AWS Bedrock list prices</p><div class="ch" style="height:360px"><canvas id="c5"></canvas></div></div></div>
+<div class="in" id="in"></div>
+<div class="c" style="margin-top:12px"><h2>Largest billing lines</h2><p class="sub">GCP cost against the AWS equivalent for each line (£)</p><div class="sc"><table id="t1"></table></div></div>
+<div class="c" style="margin-top:12px"><h2>Model mapping and price per 1M tokens (USD)</h2><p class="sub">Input / output</p><div class="sc"><table id="t2"></table></div></div>
+<footer>Token counts differ between model families, so real bills will move; pilot before migrating. Sources: GCP billing export; Amazon Bedrock pricing page; Anthropic pricing sheet; AWS EC2, S3, EKS and VPC pricing. Estimate quality: <span id="q"></span>. Full row-level detail is in the companion Excel workbook.</footer></div>
+<script>
+const D={"probatch": 8930, "tot": [60103, 59856, 31245, 94084], "ai": [59593, 59467, 30856, 93696], "grp": {"Gemini Pro (3/3.1/2.5)": [41924, 37398, 14063, 74796], "gpt-oss-120b": [8592, 14381, 14381, 14381], "Gemini 2.5 Flash": [6309, 6564, 1386, 1386], "Gemini 3.x Flash": [1076, 113, 113, 2201], "Search grounding": [998, 562, 562, 562], "Tuning": [540, 256, 256, 256], "All other lines": [664, 582, 484, 503]}, "vol": {"Gemini Pro (3/3.1/2.5)": {"in": 10.93, "out": 3.87, "c": 0.63}, "gpt-oss-120b": {"in": 98.07, "out": 39.7, "c": 0.0}, "Gemini 2.5 Flash": {"in": 6.39, "out": 5.84, "c": 6.11}, "Gemini 3.x Flash": {"in": 0.27, "out": 0.16, "c": 0.89}}, "sk": [["text output for gemini 3 pro short", "Gemini Pro (3/3.1/2.5)", 20732, 17360, 5208, 34721, "Claude Sonnet 5.5"], ["text input for gemini 3 pro short", "Gemini Pro (3/3.1/2.5)", 11593, 11649, 5824, 23298, "Claude Sonnet 5.5"], ["Gemini 3.0 Pro / 3.1 Pro / 3 Pro Image - Text Output - Batch Predictions", "Gemini Pro (3/3.1/2.5)", 6839, 5734, 1720, 11467, "Claude Sonnet 5.5"], ["Gemini 2.5 Flash GA Text Output - Batch Predictions", "Gemini 2.5 Flash", 5354, 5397, 1079, 1079, "Amazon Nova 2 Lite"], ["Cloud Vertex AI Model Garden Model as a Service OpenAI gpt-oss-120b Batch Output Token", "gpt-oss-120b", 5303, 8885, 8885, 8885, "gpt-oss-120b (AWS)"], ["Cloud Vertex AI Model Garden Model as a Service OpenAI gpt-oss-120b Batch Input Token", "gpt-oss-120b", 3284, 5487, 5487, 5487, "gpt-oss-120b (AWS)"], ["Gemini 3.0 Pro / 3.1 Pro / 3 Pro Image - Image Input - Batch Predictions", "Gemini Pro (3/3.1/2.5)", 1060, 1066, 533, 2133, "Claude Sonnet 5.5"], ["Gemini 3.0 Pro / 3.1 Pro / 3 Pro Image - Text Input - Batch Predictions", "Gemini Pro (3/3.1/2.5)", 1025, 1030, 515, 2061, "Claude Sonnet 5.5"], ["Generate content search query gemini 3 paid one", "Search grounding", 998, 473, 473, 473, "Bedrock AgentCore Web Search"]], "oth": [["Compute Engine", 488, 350], ["Cloud Storage", 17, 34], ["Kubernetes Engine", 3, 3], ["Networking", 1, 1], ["Cloud Monitoring", 1, 2]], "tokens": {"in": 116.3, "out": 49.7, "c": 7.6}, "queries": 112674, "gpu": 114.1, "qual": [59571, 28, 258]},cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+Chart.defaults.color=col('--mu');Chart.defaults.borderColor=col('--bd');Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",sans-serif';
+const f=n=>'£'+Math.round(n).toLocaleString('en-GB'),fk=n=>'£'+(n/1000).toFixed(1)+'k',pc=(a,b)=>((a/b-1)*100);
+const C=[col('--g'),col('--a'),col('--ok'),col('--a3')],nm=['GCP actual','AWS closest match','AWS lowest cost','AWS premium'];
+const kc=['g','a','l','p'];
+document.getElementById('k').innerHTML=D.tot.map((v,i)=>{const p=pc(v,D.tot[0]);const cl=i==0?'eq':(p<-1?'dn':(p>1?'up':'eq'));
+const t=i==0?'Current bill':(Math.abs(p)<1?'Near parity with GCP':(p<0?'Saves '+f(D.tot[0]-v):'Costs '+f(v-D.tot[0])+' more'));
+return `<div class="c kp s ${kc[i]}"><span>${nm[i]}</span><b>${f(v)}</b><span class="d ${cl}">${i?(p>0?'+':'')+p.toFixed(1)+'% · ':''}${t}</span></div>`}).join('');
+document.getElementById('u').innerHTML=[[D.tokens['in']+'B','Input tokens'],[D.tokens.out+'B','Output tokens'],[D.tokens.c+'B','Cached-input tokens'],[D.queries.toLocaleString('en-GB'),'Search-grounded queries'],[D.gpu+' hrs','L4 GPU hours (GCE)'],[Math.round(D.ai[0]/D.tot[0]*100)+'%','Share of bill that is AI']].map(a=>`<div class="c"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+const lab={id:'lab',afterDatasetsDraw(c){const x=c.ctx;x.save();x.fillStyle=col('--tx');x.font='600 11px system-ui';x.textAlign='center';c.getDatasetMeta(0).data.forEach((b,j)=>x.fillText(fk(c.data.datasets[0].data[j]),b.x,b.y-6));x.restore()}};
+new Chart('c1',{type:'bar',data:{labels:nm,datasets:[{data:D.tot,backgroundColor:C,borderRadius:6,maxBarThickness:70}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>f(c.raw)}}},scales:{y:{beginAtZero:true,grace:'10%',ticks:{callback:v=>'£'+v/1000+'k'}},x:{grid:{display:false}}}},plugins:[lab]});
+const gk=Object.keys(D.grp);
+new Chart('c3',{type:'doughnut',data:{labels:gk,datasets:[{data:gk.map(g=>D.grp[g][0]),backgroundColor:[C[0],C[1],'#34a853','#a142f4','#ea4335','#00acc1','#98a2b3'],borderColor:col('--card'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+f(c.raw)+' ('+(c.raw/D.tot[0]*100).toFixed(1)+'%)'}}}}});
+const c2=new Chart('c2',{type:'bar',data:{labels:gk,datasets:[{label:'GCP actual',data:gk.map(g=>D.grp[g][0]),backgroundColor:C[0],borderRadius:4},{label:'AWS',data:gk.map(g=>D.grp[g][1]),backgroundColor:C[1],borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+f(c.raw)}}},scales:{x:{ticks:{callback:v=>'£'+v/1000+'k'}},y:{grid:{display:false}}}}});
+document.querySelectorAll('#sg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sg button').forEach(x=>x.setAttribute('aria-pressed',x==b));const i=+b.dataset.i;c2.data.datasets[1].label='AWS '+nm[i].replace('AWS ','');c2.data.datasets[1].backgroundColor=C[i];c2.data.datasets[1].data=gk.map(g=>D.grp[g][i]);c2.update()});
+const vg=Object.keys(D.vol);
+new Chart('c4',{type:'bar',data:{labels:vg,datasets:[{label:'Input',data:vg.map(g=>D.vol[g]['in']),backgroundColor:C[0],borderRadius:4},{label:'Output',data:vg.map(g=>D.vol[g].out),backgroundColor:C[1],borderRadius:4},{label:'Cached input',data:vg.map(g=>D.vol[g].c),backgroundColor:C[2],borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'B tokens'}}},scales:{y:{ticks:{callback:v=>v+'B'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+const P=[['Gemini 3 Pro (GCP)',2,11.94],['Gemini 3.x Flash (GCP)',1.05,5.46],['Gemini 2.5 Flash (GCP)',.3,2.49],['gpt-oss-120b (GCP)',.09,.36],['Claude Opus 5.5',4,20],['Claude Sonnet 5.5',2,10],['Amazon Ergo',1,3],['Claude Haiku 5.5',.1,.5],['Nova 2 Lite',.3,2.5],['Nova Micro',.035,.14],['gpt-oss-120b (AWS)',.15,.6],['Qwen3 235B (AWS)',.22,.88]];
+new Chart('c5',{type:'bar',data:{labels:P.map(p=>p[0]),datasets:[{label:'Input',data:P.map(p=>p[1]),backgroundColor:C[0]},{label:'Output',data:P.map(p=>p[2]),backgroundColor:C[1]}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{type:'logarithmic',min:.01,ticks:{callback:v=>[.01,.1,1,10,100].includes(v)?'$'+v:''}},y:{grid:{display:false},ticks:{font:{size:10.5}}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': $'+c.raw}}}}});
+const T=D.tot,gp=D.grp['Gemini Pro (3/3.1/2.5)'],go=D.grp['gpt-oss-120b'];
+document.getElementById('in').innerHTML=[['Frontier tier drives the bill',`Gemini Pro is ${Math.round(gp[0]/T[0]*100)}% of spend. Claude Sonnet 5.5 saves ${f(gp[0]-gp[1])} on it; Amazon Ergo saves ${f(gp[0]-gp[2])}.`],
+['Tiering is the biggest lever',`The lowest-cost strategy cuts the bill by ${Math.round(-pc(T[2],T[0]))}% (${f(T[0]-T[2])}), subject to quality testing on real prompts.`],
+['Where AWS costs more',`gpt-oss-120b batch jobs rise by ${f(go[1]-go[0])} on Bedrock, because Vertex AI’s batch price is lower.`],
+['Search grounding halves',`About ${f(D.grp['Search grounding'][0]-D.grp['Search grounding'][1])} saved using AgentCore Web Search at $7 per 1,000 queries.`]].map(a=>`<div class="c"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+const dl=(a,b)=>{const p=pc(a,b);return `<span class="${p<-1?'dn':(p>1?'up':'eq')}">${p>0?'+':''}${p.toFixed(0)}%</span>`};
+document.getElementById('t1').innerHTML='<tr><th>Billing line</th><th>Model group</th><th>GCP</th><th>AWS closest</th><th>vs GCP</th><th>AWS lowest</th><th>AWS premium</th></tr>'+D.sk.map(s=>`<tr><td>${s[0]}</td><td style="text-align:left">${s[1]}</td><td>${f(s[2])}</td><td>${f(s[3])}</td><td>${dl(s[3],s[2])}</td><td>${f(s[4])}</td><td>${f(s[5])}</td></tr>`).join('');
+const M=[['Gemini 3 / 3.1 Pro','$2.00 / $11.94','Claude Sonnet 5.5','$2 / $10','Amazon Ergo $1 / $3','Claude Opus 5.5 $4 / $20'],['Gemini 2.5 Flash','$0.30 / $2.49','Amazon Nova 2 Lite','$0.30 / $2.50','Claude Haiku 5.5 $0.10 / $0.50','Claude Haiku 5.5'],['Gemini 3.x Flash','$1.05 / $5.46','Claude Haiku 5.5','$0.10 / $0.50','Claude Haiku 5.5','Claude Sonnet 5.5 $2 / $10'],['gpt-oss-120b (batch $0.045 / $0.18)','$0.09 / $0.36','gpt-oss-120b on Bedrock','$0.15 / $0.60','Same model','Same model']];
+document.getElementById('t2').innerHTML='<tr><th>GCP model</th><th>GCP price</th><th>AWS closest</th><th>AWS price</th><th>Lower-cost</th><th>Premium</th></tr>'+M.map(m=>'<tr>'+m.map((x,i)=>`<td${i==2||i>3?' style="text-align:left"':''}>${x}</td>`).join('')+'</tr>').join('');
+const q=D.qual,qt=q[0]+q[1]+q[2];document.getElementById('q').textContent=Math.round(q[0]/qt*100)+'% sourced list prices, '+Math.round(q[1]/qt*100)+'% assumption-based, '+Math.round(q[2]/qt*100)+'% estimates to verify';
+</script></body></html>
